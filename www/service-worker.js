@@ -1,6 +1,6 @@
 // CĐ Ephata Service Worker — Offline PWA (v16)
 // ============================================================
-const CACHE_VERSION = 'v17';
+const CACHE_VERSION = 'v18';
 const CACHE_NAME = `ephata-cache-${CACHE_VERSION}`;
 
 // Assets to pre-cache
@@ -27,7 +27,7 @@ const STATIC_SHELL = [
   '/statics/js/pdf.min.js',
   '/statics/js/pdf.worker.min.js',
   '/statics/images/logo.png',
-  '/statics/images/bonmang-2026.jpg',
+  '/statics/images/bonmang-2026.jpeg',
   '/data/weeks.json',
   '/data/performances.json',
 ];

@@ -24,8 +24,7 @@ const THEME_MAP = {
   'Mùa Giáng Sinh': 'christmas_green',
   'Mùa Phục Sinh': 'christmas_green',
   'Mùa Thường Niên I': 'green',
-  'Mùa Thường Niên II': 'green',
-  'Các Ngày Lễ Khác': 'red'
+  'Mùa Thường Niên II': 'green'
 };
 
 // A running campaign (see statics/js/bonmang.js) outranks the liturgical
@@ -46,11 +45,17 @@ async function applyAutoTheme() {
   try {
     const response = await fetch('./data/weeks.json', { cache: 'no-cache' });
     const data = await response.json();
-    const now = new Date();
+    // Compare as local YYYY-MM-DD strings: new Date('YYYY-MM-DD') is UTC
+    // midnight, which in California flips the season 8 hours early.
+    const today = new Date().toLocaleDateString('en-CA');
 
-    // Find the current or most recent week
-    const weeks = (data.weeks || []).filter(w => w.date && new Date(w.date) <= now);
-    const currentWeek = weeks.sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+    // Find the current or most recent week. "Các Ngày Lễ Khác" entries (feasts,
+    // retreats, weekday events) don't set a colour of their own — they keep
+    // the colour of the liturgical season they fall in, so skip them here.
+    const weeks = (data.weeks || []).filter(
+      w => w.date && w.date <= today && w.season !== 'Các Ngày Lễ Khác'
+    );
+    const currentWeek = weeks.sort((a, b) => b.date.localeCompare(a.date))[0];
 
     if (currentWeek) {
       const theme = THEME_MAP[currentWeek.season];
@@ -68,11 +73,9 @@ async function applyAutoTheme() {
 
 function applyTheme(themeName, save = true) {
   if (!themeName) return;
-  if (themeName === 'purple') {
-    document.documentElement.removeAttribute('data-theme');
-  } else {
-    document.documentElement.setAttribute('data-theme', themeName);
-  }
+  // Always set the attribute explicitly. The bare :root palette in style.css
+  // is Christmas green, so removing the attribute does NOT give purple.
+  document.documentElement.setAttribute('data-theme', themeName);
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor && THEME_META_COLORS[themeName]) {
     metaThemeColor.setAttribute('content', THEME_META_COLORS[themeName]);

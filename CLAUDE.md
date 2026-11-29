@@ -20,7 +20,9 @@ python3 -m http.server 8080 --directory www
 
 Open http://localhost:8080. No build step required.
 
-There is no test suite, linter, or CI. (The README links a `.gemini/...test_cases.md` doc that does not exist in the repo.) Verification is manual in the browser and the native apps. There is also no `.gitignore` — `node_modules/` and `.DS_Store` files are committed.
+There is no test suite, linter, or CI. (The README links a `.gemini/...test_cases.md` doc that does not exist in the repo.) Verification is manual in the browser and the native apps. There is also no `.gitignore` — `node_modules/` and `.DS_Store` files are committed. Don't include `.DS_Store` changes in commits unless asked.
+
+The repo directory name has a **trailing space** (`ephatachoir /`) — always quote absolute paths in shell commands.
 
 ---
 
@@ -42,7 +44,7 @@ npx cap sync android    # copies www/ → android/app/src/main/assets/public/
 
 Then rebuild in Xcode (`Cmd+R`) or Android Studio.
 
-`capacitor.config.json` `server.url` is set to `https://ephatachoir.org` — the native shell uses the live site URL.
+`capacitor.config.json` `server.url` is set to `https://ephatachoir.org` — the native shell loads the live site, so web-content changes reach app users through the Netlify deploy, not through the native rebuild. Syncing and rebuilding matter mainly for native config, plugin, or icon/splash changes, and for keeping the bundled fallback copy current.
 
 ---
 
@@ -71,7 +73,7 @@ CSS is split by page. `style.css` + `responsive.css` are loaded everywhere. Each
 
 All data lives in `www/data/` as JSON files. No backend.
 
-> The repo root also has a stray `data/weeks.json` (plus `temp.pdf`, `ephata.png` scratch files) that is **not** served and is out of sync with the real file. Only edit `www/data/`.
+> The repo root also has a stray `data/weeks.json`, a stray `statics/` folder (~15 MB of old `audio/` and `pdf/`), and `temp.pdf` / `ephata.png` scratch files. None of these are served, and they are out of sync with `www/`. Only edit `www/data/` and `www/statics/`.
 
 | File | Top-level key | Purpose |
 |------|---------------|---------|
@@ -106,20 +108,20 @@ All data lives in `www/data/` as JSON files. No backend.
 
 Themes are CSS custom properties in `www/statics/css/style.css`.
 Applied by setting `data-theme="X"` on `<html>` (`documentElement`).
-`purple` is the default — it removes the `data-theme` attribute entirely rather than setting it.
+`applyTheme()` always sets the attribute explicitly, including for `purple`. The bare `:root` palette (no attribute) is Christmas green, so removing the attribute does **not** give purple.
 
 | Season | Theme value |
 |--------|-------------|
-| Mùa Vọng | `purple` (default) |
-| Mùa Chay | `purple` (default) |
+| Mùa Vọng | `purple` |
+| Mùa Chay | `purple` |
 | Mùa Giáng Sinh | `christmas_green` |
 | Mùa Phục Sinh | `christmas_green` |
 | Mùa Thường Niên I / II | `green` |
-| Các Ngày Lễ Khác | `red` |
+| Các Ngày Lễ Khác | *(no colour of its own — inherits the season it falls in)* |
 
 `bonmang` (royal blue & gold) is not season-mapped — it is driven only by the campaign override below.
 
-Auto-theme logic: `www/statics/js/index.js` → `applyAutoTheme()` — fetches `weeks.json`, finds the most recent past week, maps its `season` to a theme.
+Auto-theme logic: `www/statics/js/index.js` → `applyAutoTheme()` — fetches `weeks.json`, finds the most recent week dated on or before today (compared as local `YYYY-MM-DD` strings, not `new Date()`, which parses as UTC), **skipping `Các Ngày Lễ Khác` entries**, and maps its `season` to a theme. `red` is still selectable manually in Settings.
 Manual override stored in localStorage keys: `ephata_theme`, `theme_mode`
 
 Global functions exposed on `window`: `applyTheme(name, save)`, `applyAutoTheme()`, `setThemeMode(mode)`, `updateSettingsUI()`, `openExternalLink(url)`
@@ -138,7 +140,7 @@ Edit the single `CAMPAIGN` object at the top of the file to retarget or retire i
 
 When active it sets `data-theme="bonmang"` **and** adds the class `campaign-bonmang` to `<html>`. The class is what swaps the homepage hero: CSS at the bottom of `style.css` hides `.hero-home .text-container` and reveals `.bonmang-banner`. `index.js` reads `window.EPHATA_CAMPAIGN` via `campaignOverride()` and skips the season lookup while it is active.
 
-Current campaign: **Bổn Mạng / 20 Năm Thành Lập, Sept 1–30 2026**, artwork `www/statics/images/bonmang-2026.jpg`. The artwork reads "2006 – 2026", so it must be replaced — not just re-dated — if reused in a later year. The unoptimized 3.2 MB master is `BonMangCĐ.png` at the repo root; the served JPEG is 322 KB.
+Last configured campaign: **Bổn Mạng / 20 Năm Thành Lập, Sept 1–30 2026** (still `enabled: true`, but its date window has passed, so it is dormant), artwork `www/statics/images/bonmang-2026.jpeg`. The artwork reads "2006 – 2026", so it must be replaced — not just re-dated — if reused in a later year. The unoptimized 3.2 MB master is `BonMangCĐ.png` at the repo root; the served JPEG is 322 KB.
 
 All campaign hero rules are scoped to `.hero-home` (the homepage hero only) so other pages keep their normal hero padding. The `.hero-home` padding override needs `!important` because `responsive.css` re-applies hero padding with `!important` in its mobile media query.
 
@@ -147,7 +149,7 @@ All campaign hero rules are scoped to `.hero-home` (the homepage hero only) so o
 ## Service Worker Cache
 
 File: `www/service-worker.js`
-Cache name: `ephata-cache-${CACHE_VERSION}` — **bump the `CACHE_VERSION` constant** (top of the file, currently `v17`) whenever cached assets change, to force clients to pick up new files.
+Cache name: `ephata-cache-${CACHE_VERSION}` — **bump the `CACHE_VERSION` constant** (top of the file; read the current value, don't trust a number written here) whenever cached assets change, to force clients to pick up new files.
 
 Strategy:
 - Network-first: HTML pages, JSON data files
@@ -163,6 +165,7 @@ When adding a new HTML page or static asset, also add it to the `STATIC_SHELL` a
 Admin panel: https://ephatachoir.org/admin/
 Config: `www/admin/config.yml`
 Backend: git-gateway (requires Netlify Identity login — commits directly to `main`).
+`www/_redirects` rewrites `/admin/*` → `/admin/index.html` so the CMS's client-side routes resolve on Netlify.
 
 **Because the CMS pushes commits to `main` on its own, your local `main` goes stale often.** Always `git pull --rebase origin main` before starting work or pushing; a rejected push almost always means CMS/content commits landed remotely.
 

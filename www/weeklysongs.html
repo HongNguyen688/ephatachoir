@@ -105,15 +105,21 @@
                 .replace(/[^\w-]/g, "");
             };
 
-            // Only the season holding the most recently added week opens by
-            // default. Everything else starts collapsed, so members land on
-            // the songs currently in use instead of the whole year at once.
-            const newestWeek = yearWeeks.reduce(
-              (newest, w) =>
-                !newest || new Date(w.date) > new Date(newest.date) ? w : newest,
-              null,
-            );
-            const openSeason = newestWeek ? newestWeek.season : null;
+            // Only the season currently in progress opens by default, so
+            // members land on the songs in use instead of the whole year.
+            // Same rule as the auto-theme in index.js: the latest week dated
+            // on or before today, skipping "Các Ngày Lễ Khác" (a retreat or
+            // feast entered ahead of time must not steal the open section).
+            // Falls back to the earliest upcoming week, then to any week.
+            const todayStr = new Date().toLocaleDateString("en-CA");
+            const regular = yearWeeks
+              .filter((w) => w.date && w.season !== "Các Ngày Lễ Khác")
+              .sort((a, b) => a.date.localeCompare(b.date));
+            const openWeek =
+              regular.filter((w) => w.date <= todayStr).pop() ||
+              regular[0] ||
+              yearWeeks[0];
+            const openSeason = openWeek ? openWeek.season : null;
 
             // Render seasonal containers
             container.innerHTML = SEASON_ORDER.map((season) => {
@@ -182,6 +188,21 @@
               }
             });
           });
+
+          // Open the tab for the current liturgical year: the year of the
+          // most recent week that has already started (falls back to the
+          // newest week if every entry is in the future).
+          const sorted = weeks
+            .filter((w) => w.date && w.liturgical_year)
+            .sort((a, b) => b.date.localeCompare(a.date));
+          const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local
+          const currentWeek = sorted.find((w) => w.date <= today) || sorted[0];
+          if (currentWeek) {
+            const tabBtn = document.querySelector(
+              `.tab-button[data-tab="nam-${currentWeek.liturgical_year.toLowerCase()}"]`,
+            );
+            if (tabBtn) tabBtn.click();
+          }
 
           // Re-attach accordion listeners
           document.querySelectorAll(".season-header").forEach((header) => {

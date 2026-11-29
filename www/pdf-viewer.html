@@ -5,12 +5,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#d35400" />
+  <meta name="theme-color" content="#6A1B9A" />
   <title>Tài Liệu PDF • CĐ Ephata</title>
+  <!-- Campaign override must stamp <html> before first paint (no defer). -->
+  <script src="./statics/js/bonmang.js"></script>
   <script src="./statics/js/pdf.min.js"></script>
   <script src="./statics/js/pdf.worker.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Top-bar colour follows the liturgical theme that index.js stamps on
+       <html> (same data-theme values as style.css). This page does not load
+       style.css, so the palette is mirrored here. */
+    :root {
+      --bar: #2b2b2b;           /* neutral until the theme is known */
+      --bar-text: #ffffff;
+      --btn-bg: rgba(255, 255, 255, 0.2);
+      --btn-bg-active: rgba(255, 255, 255, 0.35);
+    }
+    :root[data-theme="purple"]          { --bar: #6A1B9A; }
+    :root[data-theme="green"]           { --bar: #1B5E20; }
+    :root[data-theme="christmas_green"] { --bar: #2e7d32; }
+    :root[data-theme="red"]             { --bar: #c62828; }
+    :root[data-theme="navy"]            { --bar: #1565C0; }
+    :root[data-theme="bonmang"]         { --bar: #1a3a7a; }
+    :root[data-theme="white"]           { --bar: #0f172a; }
+    :root[data-theme="gold_white"] {
+      --bar: #fbc02d;
+      --bar-text: #3e2723;
+      --btn-bg: rgba(0, 0, 0, 0.12);
+      --btn-bg-active: rgba(0, 0, 0, 0.22);
+    }
 
     body {
       display: flex;
@@ -27,21 +52,22 @@
       justify-content: space-between;
       padding: env(safe-area-inset-top, 12px) 16px 12px 16px;
       padding-top: max(env(safe-area-inset-top), 12px);
-      background: #d35400;
+      background: var(--bar);
+      color: var(--bar-text);
       box-shadow: 0 2px 10px rgba(0,0,0,0.3);
       gap: 12px;
       z-index: 10;
       position: sticky;
       top: 0;
+      transition: background-color 0.25s ease;
     }
 
-    .back-btn {
-      color: white;
+    .back-btn,
+    .open-btn {
+      color: var(--bar-text);
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.95rem;
-      background: rgba(255,255,255,0.2);
-      padding: 8px 14px;
+      background: var(--btn-bg);
       border-radius: 8px;
       border: none;
       cursor: pointer;
@@ -49,12 +75,14 @@
       flex-shrink: 0;
     }
 
-    .back-btn:active {
-      background: rgba(255,255,255,0.35);
-    }
+    .back-btn { font-size: 0.95rem; padding: 8px 14px; }
+    .open-btn { font-size: 0.85rem; padding: 8px 10px; }
+
+    .back-btn:active,
+    .open-btn:active { background: var(--btn-bg-active); }
 
     .title {
-      color: white;
+      color: var(--bar-text);
       font-weight: 700;
       font-size: 1rem;
       text-align: center;
@@ -64,33 +92,24 @@
       white-space: nowrap;
     }
 
-    .open-btn {
-      color: white;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.85rem;
-      background: rgba(255,255,255,0.2);
-      padding: 8px 10px;
-      border-radius: 8px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
+    /* Block layout (not flex-centering) so that when pages are zoomed wider
+       than the screen, the left edge stays reachable by scrolling. */
     #pdf-container {
       flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
+      overflow: auto;
       -webkit-overflow-scrolling: touch;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       padding: 10px;
-      gap: 10px;
+      /* We handle pinch ourselves; keep one-finger panning native. */
+      touch-action: pan-x pan-y;
+    }
+
+    .page-wrap {
+      width: fit-content;
+      margin: 0 auto 10px;
     }
 
     canvas {
-      max-width: 100%;
-      height: auto;
+      display: block;
       box-shadow: 0 4px 10px rgba(0,0,0,0.5);
       border-radius: 4px;
       background: white;
@@ -109,6 +128,46 @@
       text-align: center;
       padding: 2rem;
     }
+
+    /* Floating zoom control */
+    .zoom-ctrl {
+      position: fixed;
+      right: 16px;
+      bottom: max(env(safe-area-inset-bottom), 16px);
+      display: none;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      background: rgba(20, 20, 20, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+      z-index: 20;
+    }
+    .zoom-ctrl.ready { display: flex; }
+
+    .zoom-ctrl button {
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 999px;
+      min-width: 40px;
+      height: 40px;
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+    .zoom-ctrl button:hover { background: rgba(255,255,255,0.12); }
+    .zoom-ctrl button:active { background: rgba(255,255,255,0.22); }
+    .zoom-ctrl button:disabled { opacity: 0.35; cursor: default; background: transparent; }
+
+    .zoom-ctrl .zoom-level {
+      font-size: 0.85rem;
+      min-width: 58px;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 
@@ -124,6 +183,15 @@
     <div id="error-msg">Không thể tải PDF.</div>
   </div>
 
+  <div class="zoom-ctrl" id="zoom-ctrl" role="group" aria-label="Phóng to / thu nhỏ">
+    <button id="zoom-out" aria-label="Thu nhỏ">−</button>
+    <button id="zoom-level" class="zoom-level" aria-label="Vừa màn hình" title="Vừa màn hình">100%</button>
+    <button id="zoom-in" aria-label="Phóng to">+</button>
+  </div>
+
+  <!-- Theme (season colour), service worker, external-link helper. -->
+  <script src="./statics/js/index.js"></script>
+
   <script>
     function goBack() {
       if (window.history.length > 1) {
@@ -133,6 +201,152 @@
       }
     }
 
+    /* ---------------- Zoom state ---------------- */
+    const MIN_ZOOM = 0.5;
+    const MAX_ZOOM = 4;
+    const MAX_CANVAS_PIXELS = 8 * 1024 * 1024; // keep iOS canvas memory in check
+    let zoom = 1;          // 1 = fit to screen width (capped, see fitWidth)
+    const pages = [];      // { page, wrap, canvas, baseW, baseH, task }
+    let rerenderTimer = null;
+
+    function fitWidth(baseW) {
+      const container = document.getElementById('pdf-container');
+      const avail = container.clientWidth - 20; // minus container padding
+      // Same size as before on desktop (scale 1.5), full width on phones.
+      return Math.min(avail, baseW * 1.5);
+    }
+
+    function displayWidth(p) { return fitWidth(p.baseW) * zoom; }
+
+    function layoutPages() {
+      for (const p of pages) {
+        const w = displayWidth(p);
+        p.canvas.style.width = w + 'px';
+        p.canvas.style.height = (w * p.baseH / p.baseW) + 'px';
+      }
+      updateZoomUI();
+    }
+
+    function renderPage(p) {
+      const w = displayWidth(p);
+      const dpr = window.devicePixelRatio || 1;
+      let scale = (w / p.baseW) * dpr;
+      const pixels = (p.baseW * scale) * (p.baseH * scale);
+      if (pixels > MAX_CANVAS_PIXELS) scale *= Math.sqrt(MAX_CANVAS_PIXELS / pixels);
+
+      const viewport = p.page.getViewport({ scale });
+      // Render off-screen, then swap in, so the page never flashes blank.
+      const fresh = document.createElement('canvas');
+      fresh.width = Math.floor(viewport.width);
+      fresh.height = Math.floor(viewport.height);
+
+      if (p.task) p.task.cancel();
+      const task = p.page.render({ canvasContext: fresh.getContext('2d'), viewport });
+      p.task = task;
+      task.promise.then(() => {
+        if (p.task !== task) return;
+        p.task = null;
+        fresh.style.width = p.canvas.style.width;
+        fresh.style.height = p.canvas.style.height;
+        p.wrap.replaceChild(fresh, p.canvas);
+        p.canvas = fresh;
+      }).catch(() => { /* cancelled by a newer zoom */ });
+    }
+
+    function scheduleRerender() {
+      clearTimeout(rerenderTimer);
+      rerenderTimer = setTimeout(() => pages.forEach(renderPage), 250);
+    }
+
+    // Zoom while keeping the point under (anchorX, anchorY) — relative to the
+    // scroll container's top-left — fixed on screen.
+    function setZoom(newZoom, anchorX, anchorY) {
+      newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newZoom));
+      if (Math.abs(newZoom - zoom) < 0.001) return;
+      const container = document.getElementById('pdf-container');
+      if (anchorX === undefined) {
+        anchorX = container.clientWidth / 2;
+        anchorY = container.clientHeight / 2;
+      }
+      const ratio = newZoom / zoom;
+      const contentX = container.scrollLeft + anchorX;
+      const contentY = container.scrollTop + anchorY;
+      zoom = newZoom;
+      layoutPages();
+      container.scrollLeft = contentX * ratio - anchorX;
+      container.scrollTop = contentY * ratio - anchorY;
+      scheduleRerender();
+    }
+
+    function updateZoomUI() {
+      document.getElementById('zoom-level').textContent = Math.round(zoom * 100) + '%';
+      document.getElementById('zoom-out').disabled = zoom <= MIN_ZOOM + 0.001;
+      document.getElementById('zoom-in').disabled = zoom >= MAX_ZOOM - 0.001;
+    }
+
+    function setupZoomControls() {
+      const container = document.getElementById('pdf-container');
+      const STEP = 1.25;
+
+      document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoom * STEP));
+      document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoom / STEP));
+      document.getElementById('zoom-level').addEventListener('click', () => setZoom(1));
+
+      // Keyboard: + / - / 0 (with or without Ctrl/Cmd)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(zoom * STEP); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); setZoom(zoom / STEP); }
+        else if (e.key === '0') { e.preventDefault(); setZoom(1); }
+      });
+
+      // Ctrl+scroll wheel, and trackpad pinch in Chrome/Edge/Firefox (sent as ctrl+wheel)
+      container.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const r = container.getBoundingClientRect();
+        setZoom(zoom * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+
+      // Safari desktop trackpad pinch
+      let gestureStartZoom = 1;
+      container.addEventListener('gesturestart', (e) => { e.preventDefault(); gestureStartZoom = zoom; });
+      container.addEventListener('gesturechange', (e) => {
+        e.preventDefault();
+        const r = container.getBoundingClientRect();
+        setZoom(gestureStartZoom * e.scale, e.clientX - r.left, e.clientY - r.top);
+      });
+      container.addEventListener('gestureend', (e) => e.preventDefault());
+
+      // Two-finger pinch on touch screens
+      let pinch = null;
+      const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) pinch = { d: dist(e.touches), z: zoom };
+      }, { passive: true });
+      container.addEventListener('touchmove', (e) => {
+        if (!pinch || e.touches.length !== 2) return;
+        e.preventDefault();
+        const r = container.getBoundingClientRect();
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+        setZoom(pinch.z * dist(e.touches) / pinch.d, cx, cy);
+      }, { passive: false });
+      container.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) pinch = null;
+      });
+
+      // Re-fit on rotation / window resize
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { layoutPages(); pages.forEach(renderPage); }, 200);
+      });
+
+      document.getElementById('zoom-ctrl').classList.add('ready');
+      updateZoomUI();
+    }
+
+    /* ---------------- Load PDF ---------------- */
     document.addEventListener("DOMContentLoaded", () => {
       // Add global error handler for debugging
       window.addEventListener("error", function (e) {
@@ -173,68 +387,36 @@
           const blob = new Blob([workerText], { type: 'text/javascript' });
           pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
 
-          const loadingTask = pdfjsLib.getDocument(file);
-          loadingTask.promise.then(pdf => {
-            loading.style.display = 'none';
-            document.getElementById('page-info').textContent = `Tài Liệu PDF (${pdf.numPages} trang)`;
-            
-            // Render each page into a canvas
-            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-              pdf.getPage(pageNum).then(page => {
-                const viewport = page.getViewport({ scale: 1.5 }); // High resolution for sharp text on mobile
-                
-                const canvas = document.createElement('canvas');
-                const context = canvas.getContext('2d');
-                canvas.height = viewport.height;
-                canvas.width = viewport.width;
+          return pdfjsLib.getDocument(file).promise;
+        })
+        .then(async pdf => {
+          loading.style.display = 'none';
+          document.getElementById('page-info').textContent = `Tài Liệu PDF (${pdf.numPages} trang)`;
 
-                const renderContext = {
-                  canvasContext: context,
-                  viewport: viewport
-                };
-                
-                // Wrapper div to maintain sequential order
-                const wrapper = document.createElement('div');
-                wrapper.id = 'page-' + pageNum;
-                wrapper.style.width = '100%';
-                wrapper.style.display = 'flex';
-                wrapper.style.justifyContent = 'center';
-                wrapper.appendChild(canvas);
-                
-                // Insert in correct order since promises resolve asynchronously
-                let inserted = false;
-                for (const child of container.children) {
-                  if (child.id && child.id.startsWith('page-') && parseInt(child.id.split('-')[1]) > pageNum) {
-                    container.insertBefore(wrapper, child);
-                    inserted = true;
-                    break;
-                  }
-                }
-                if (!inserted) {
-                  container.appendChild(wrapper);
-                }
-
-                page.render(renderContext);
-              });
-            }
-          }).catch(err => {
-            console.error('Error loading PDF:', err);
-            loading.style.display = 'none';
-            document.getElementById('error-msg').style.display = 'block';
-            document.getElementById('error-msg').innerHTML = 'Không thể tải PDF. <br><small>' + err.message + '</small>';
-          });
+          // Create every page slot in order first, then render.
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const base = page.getViewport({ scale: 1 });
+            const wrap = document.createElement('div');
+            wrap.className = 'page-wrap';
+            wrap.id = 'page-' + pageNum;
+            const canvas = document.createElement('canvas');
+            wrap.appendChild(canvas);
+            container.appendChild(wrap);
+            const p = { page, wrap, canvas, baseW: base.width, baseH: base.height, task: null };
+            pages.push(p);
+            layoutPages();
+            renderPage(p);
+          }
+          setupZoomControls();
         })
         .catch(err => {
-          console.error('Error fetching worker:', err);
+          console.error('Error loading PDF:', err);
           loading.style.display = 'none';
           document.getElementById('error-msg').style.display = 'block';
-          document.getElementById('error-msg').innerHTML = 'Lỗi WebKit: ' + err.message;
+          document.getElementById('error-msg').innerHTML = 'Không thể tải PDF. <br><small>' + err.message + '</small>';
         });
     });
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/service-worker.js").catch(err => console.warn(err));
-    }
   </script>
 </body>
 
