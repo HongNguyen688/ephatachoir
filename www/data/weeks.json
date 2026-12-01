@@ -2,6 +2,84 @@
   "weeks": [
     {
       "liturgical_year": "B",
+      "title": "Lễ Mẹ Vô Nhiễm-ngày 8-12-2026",
+      "season": "Các Ngày Lễ Khác",
+      "date": "2026-12-08",
+      "full_pdf": "/statics/pdf/bai-hat-le-me-vo-n-hiễm-8-12-2026.pdf",
+      "songs": [
+        {
+          "part": "Nhập Lễ",
+          "song_title": "Ca Mừng Mẹ Vô Nhiễm",
+          "author": "Nam Hải",
+          "audio": "/statics/mp4/ca-mừng-mẹ-vô-nhiễm-nam-hải-ca-đoàn-đức-mẹ-vô-nhiễm-gx.-fatima-bình-triệu.m4a"
+        },
+        {
+          "part": "Đáp Ca",
+          "song_title": "Thánh Vịnh 97",
+          "author": "Thanh Lâm",
+          "audio": "/statics/mp4/đáp-ca-thánh-vịnh-97-lễ-đức-mẹ-vô-nhiễm-nguyên-tội-tg.-thanh-lâm.m4a"
+        },
+        {
+          "part": "Dâng Lễ",
+          "song_title": " Dâng Trọn Cuộc Đời",
+          "author": "Phanxico",
+          "audio": "/statics/mp4/dâng-trọn-cuộc-đời-phanxico.m4a"
+        },
+        {
+          "part": "Hiệp Lễ",
+          "audio": "/statics/mp4/linh-hồn-tôi-1-lm-kim-long.m4a",
+          "song_title": "Linh Hồn Tôi 1",
+          "author": "Kim Long"
+        },
+        {
+          "part": "Kết Lễ",
+          "song_title": "Mẹ Đầy Ơn Phúc",
+          "author": "Thành Tâm",
+          "audio": "/statics/mp4/mẹ-đầy-ơn-phúc-lm.-thành-tâm-ca-đoàn-mông-triệu-giáo-xứ-fatima-bình-triệu.m4a"
+        }
+      ]
+    },
+    {
+      "liturgical_year": "B",
+      "title": "Chúa Nhật II Mùa Vọng",
+      "season": "Mùa Vọng",
+      "date": "2026-12-06",
+      "full_pdf": "/statics/pdf/bài-hát-cn-2-mv-năm-b-12-6-2026.pdf",
+      "songs": [
+        {
+          "part": "Nhập Lễ",
+          "song_title": " Chúa Ngự Đến",
+          "audio": "/statics/mp4/chúa-ngự-đến-ca-đoàn-thông-vi-vu-sáng-tác-trần-anh-linh.m4a",
+          "author": "Trần Anh Linh"
+        },
+        {
+          "part": "Đáp Ca",
+          "song_title": "Thánh Vịnh 84",
+          "author": "Thanh Lâm",
+          "audio": "/statics/mp4/đáp-ca-thánh-vịnh-84-chúa-nhật-2-mùa-vọng-năm-b-tg.-thanh-lâm.m4a"
+        },
+        {
+          "part": "Dâng Lễ",
+          "song_title": "Lễ Dâng Mùa Vọng",
+          "author": "Đinh Công Huỳnh",
+          "audio": "/statics/mp4/lễ-dâng-mùa-vọng-đinh-công-huỳnh.m4a"
+        },
+        {
+          "part": "Hiệp Lễ",
+          "song_title": "Dọn Đường Chúa Đến",
+          "author": "Mạnh Hùng",
+          "audio": "/statics/mp4/dọn-đường-chúa-đến-mạnh-hùng-op-music-pdf.m4a"
+        },
+        {
+          "part": "Kết Lễ",
+          "song_title": "Cung Chúc Trinh Vương",
+          "author": "Hoài Đức",
+          "audio": "/statics/mp4/cung-chúc-trinh-vương-lm.-hoài-đức-gx.-fatima-bình-triệu-ca-đoàn-mông-triệu.m4a"
+        }
+      ]
+    },
+    {
+      "liturgical_year": "B",
       "title": "Tĩnh Tâm Mùa Vọng",
       "season": "Các Ngày Lễ Khác",
       "date": "2026-12-04",
