@@ -37,14 +37,15 @@
           "author": "Thành Tâm",
           "audio": "/statics/mp4/mẹ-đầy-ơn-phúc-lm.-thành-tâm-ca-đoàn-mông-triệu-giáo-xứ-fatima-bình-triệu.m4a"
         }
-      ]
+      ],
+      "theme": "Đức Maria Vô Nhiễm Nguyên Tội."
     },
     {
       "liturgical_year": "B",
       "title": "Chúa Nhật II Mùa Vọng",
       "season": "Mùa Vọng",
       "date": "2026-12-06",
-      "full_pdf": "/statics/pdf/bài-hát-cn-2-mv-năm-b-12-6-2026.pdf",
+      "full_pdf": "/statics/pdf/cn-2-mua-vong.pdf",
       "songs": [
         {
           "part": "Nhập Lễ",
@@ -76,7 +77,8 @@
           "author": "Hoài Đức",
           "audio": "/statics/mp4/cung-chúc-trinh-vương-lm.-hoài-đức-gx.-fatima-bình-triệu-ca-đoàn-mông-triệu.m4a"
         }
-      ]
+      ],
+      "theme": "Hãy dọn đường Chúa cho ngay thẳng."
     },
     {
       "liturgical_year": "B",
@@ -115,7 +117,8 @@
           "author": "Didier Rimaud",
           "audio": "/statics/mp4/trông-đợi-lm-nguyễn-sang-nhạc-didier-rimaud-lời-j.bình-.m4a"
         }
-      ]
+      ],
+      "theme": "Chúa muốn đến nhà tôi."
     },
     {
       "liturgical_year": "B",
@@ -154,7 +157,8 @@
           "author": "Kim Long",
           "audio": "/statics/mp4/từ-chốn-tối-tâm-lm.-kim-long.m4a"
         }
-      ]
+      ],
+      "theme": "Chúa đang đến!"
     },
     {
       "liturgical_year": "A",
@@ -193,7 +197,8 @@
           "author": "Kim Long",
           "song_title": "Từ Chốn Luyện Hình"
         }
-      ]
+      ],
+      "theme": "Lễ Chúa Kitô Vua."
     },
     {
       "liturgical_year": "A",
@@ -232,7 +237,8 @@
           "author": "Duy Thiên",
           "audio": "/statics/mp4/từ-nơi-ngục-hình-lm-duy-thiên-.m4a"
         }
-      ]
+      ],
+      "theme": "Sinh lời nén bạc tình yêu."
     },
     {
       "liturgical_year": "A",
