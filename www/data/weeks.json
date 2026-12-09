@@ -2,6 +2,46 @@
   "weeks": [
     {
       "liturgical_year": "B",
+      "title": "Chúa Nhật III Mùa Vọng",
+      "season": "Mùa Vọng",
+      "date": "2026-12-13",
+      "songs": [
+        {
+          "part": "Nhập Lễ",
+          "song_title": "Vui Lên Sion",
+          "author": "Thành Tâm",
+          "audio": "/statics/mp4/vui-lên-sion-lm.-thành-tâm.m4a"
+        },
+        {
+          "part": "Đáp Ca",
+          "song_title": "Magnificat-Thái Nguyên",
+          "author": "Thái Nguyên",
+          "audio": "/statics/mp4/đáp-ca-–-alleluia-magnificat-lc-1-–-chúa-nhật-3-mùa-vọng-năm-b-–-lm.-thái-nguyên.m4a"
+        },
+        {
+          "part": "Dâng Lễ",
+          "song_title": "Dâng Niềm Đợi Mong",
+          "author": "Tường Ân",
+          "audio": "/statics/mp4/dâng-niềm-đợi-mong-tường-ân-ca-đoàn-mông-triệu-gx.-fatima-bình-triệu.m4a"
+        },
+        {
+          "part": "Hiệp Lễ",
+          "song_title": "Trong Rừng Sâu",
+          "author": "Mi Trầm",
+          "audio": "/statics/mp4/trong-rừng-sâu-lm.-mi-trầm-ca-đoàn-mông-triệu-giáo-xứ-fatima-bình-triệu.m4a"
+        },
+        {
+          "part": "Kết Lễ",
+          "song_title": "Hoan Ca Maria",
+          "audio": "/statics/mp4/gloria-3-hoàng-nhung-hoan-ca-maria.m4a",
+          "author": "Hoàng Nhung"
+        }
+      ],
+      "full_pdf": "/statics/pdf/bài-hát-cn-3-mùa-vọng-b-12-13-2026.pdf",
+      "theme": "Giữa các ngươi có một Đấng mà các ngươi không biết."
+    },
+    {
+      "liturgical_year": "B",
       "title": "Lễ Mẹ Vô Nhiễm-ngày 8-12-2026",
       "season": "Các Ngày Lễ Khác",
       "date": "2026-12-08",
