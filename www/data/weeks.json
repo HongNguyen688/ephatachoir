@@ -2,6 +2,46 @@
   "weeks": [
     {
       "liturgical_year": "B",
+      "title": "Chúa Nhật IV Mùa Vọng",
+      "season": "Mùa Vọng",
+      "date": "2026-12-20",
+      "theme": "Này Trinh Nữ sẽ thụ thai và sẽ sinh một con trai.",
+      "full_pdf": "/statics/pdf/cn-iv-mua-vong-20-12.pdf",
+      "songs": [
+        {
+          "part": "Nhập Lễ",
+          "song_title": "Trời Cao",
+          "author": "Duy Tân",
+          "audio": "/statics/mp4/trời-cao-hãy-đổ-sương-xuống...trời-cao-st-duy-tân-thực-hiện-thánh-ca-graceful-sounds.m4a"
+        },
+        {
+          "part": "Đáp Ca",
+          "song_title": "Thánh Vịnh 88 B",
+          "author": "Thanh Lâm",
+          "audio": "/statics/mp4/đáp-ca-thánh-vịnh-88-chúa-nhật-4-mùa-vọng-năm-b-tg.-thanh-lâm.m4a"
+        },
+        {
+          "part": "Dâng Lễ",
+          "song_title": "Lễ Dâng Mùa Vọng",
+          "author": "Linh huyền Dung",
+          "audio": "/statics/mp4/dâng-lễ-lễ-dâng-mùa-vọng-chúa-nhật-iii-mùa-vọng-sáng-tác-linh-huyền-dung.m4a"
+        },
+        {
+          "part": "Hiệp Lễ",
+          "song_title": "Trời Cao Hỡi",
+          "author": "Thành Tâm",
+          "audio": "/statics/mp4/trời-cao-hỡi-lm.-thành-tâm-josnam.m4a"
+        },
+        {
+          "part": "Kết Lễ",
+          "song_title": "Mẹ là niềm hy vọng",
+          "author": "Thánh Anphong-Vũ Khởi Phụng",
+          "audio": "/statics/mp4/mẹ-là-niềm-hy-vọng-live-tại-liveshow-thánh-ca-đường-hy-vọng.m4a"
+        }
+      ]
+    },
+    {
+      "liturgical_year": "B",
       "title": "Chúa Nhật III Mùa Vọng",
       "season": "Mùa Vọng",
       "date": "2026-12-13",
