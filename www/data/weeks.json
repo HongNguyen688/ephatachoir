@@ -2,6 +2,46 @@
   "weeks": [
     {
       "liturgical_year": "B",
+      "title": "Chúa Nhật Lễ Thánh Gia Thất",
+      "date": "2026-12-27",
+      "season": "Mùa Giáng Sinh",
+      "theme": "Con trẻ lớn lên,đầy khôn ngoan.",
+      "full_pdf": "/statics/pdf/bài-hát-cn-lễ-thánh-gia-12-27-2026.pdf",
+      "songs": [
+        {
+          "part": "Nhập Lễ",
+          "song_title": "Gương Thánh Gia",
+          "author": "Thiên Lý",
+          "audio": "/statics/mp4/gương-thánh-gia-thiên-lý.m4a"
+        },
+        {
+          "part": "Đáp Ca",
+          "song_title": "Thánh Vịnh 127",
+          "author": "Thanh Lâm",
+          "audio": "/statics/mp4/đáp-ca-thánh-vịnh-127-lễ-thánh-gia-thất-tg-thanh-lâm-x-nguyễn-vinh-sơn.m4a"
+        },
+        {
+          "part": "Dâng Lễ",
+          "song_title": "Trong Hang Đá Nhỏ",
+          "author": "Phanxico",
+          "audio": "/statics/mp4/trong-hang-đá-nhỏ-lm-phanxico-i-ca-đoàn-thánh-gia-i-gx-đa-minh-ba-chuông-lyrics-.m4a"
+        },
+        {
+          "part": "Hiệp Lễ",
+          "song_title": "Mùa Đông Năm Ấy",
+          "author": "Hoài Đức",
+          "audio": "/statics/mp4/mùa-đông-năm-ấy-lm.-hoài-đức-ca-đoàn-teresa-t-t-hoan-thiện..m4a"
+        },
+        {
+          "part": "Kết Lễ",
+          "song_title": "Hang Be Lem",
+          "author": "Hải Linh",
+          "audio": "/statics/mp4/hang-bê-lem-hải-linh-minh-châu-ca-đoàn-mông-triệu-gx.-fatima-bình-triệu.m4a"
+        }
+      ]
+    },
+    {
+      "liturgical_year": "B",
       "title": "Chúa Nhật IV Mùa Vọng",
       "season": "Mùa Vọng",
       "date": "2026-12-20",
