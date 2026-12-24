@@ -58,6 +58,8 @@
 	<true/>
 	<key>WKAppBoundDomains</key>
 	<array>
+		<string>ephatachoir.org</string>
+		<string>www.ephatachoir.org</string>
 		<string>youtube.com</string>
 		<string>www.youtube.com</string>
 		<string>googlevideo.com</string>

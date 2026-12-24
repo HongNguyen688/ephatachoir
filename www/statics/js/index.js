@@ -58,10 +58,17 @@ async function applyAutoTheme() {
     const currentWeek = weeks.sort((a, b) => b.date.localeCompare(a.date))[0];
 
     if (currentWeek) {
-      const theme = THEME_MAP[currentWeek.season];
+      let season = currentWeek.season;
+      // Advent always ends on Christmas Eve: from 00:00 local time on Dec 24,
+      // switch to Christmas every year, even if no Christmas entry has been
+      // added in the CMS yet (the next entry is often Holy Family, days later).
+      if (season === 'Mùa Vọng' && today >= `${currentWeek.date.slice(0, 4)}-12-24`) {
+        season = 'Mùa Giáng Sinh';
+      }
+      const theme = THEME_MAP[season];
       if (theme) {
         applyTheme(theme, false);
-        console.log(`Auto-theme: ${currentWeek.season} (${currentWeek.date}) -> ${theme}`);
+        console.log(`Auto-theme: ${season} (${currentWeek.date}) -> ${theme}`);
       } else {
         console.warn(`No theme mapping for season: ${currentWeek.season}`);
       }
@@ -101,6 +108,19 @@ if (campaignOverride()) {
 } else if (savedTheme) {
   applyTheme(savedTheme, false);
 }
+
+// If the app stays open past midnight, re-check the season at 00:00 so a
+// season change (e.g. Christmas at 00:00 on Dec 24) shows without a reload.
+(function scheduleMidnightThemeCheck() {
+  const now = new Date();
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+  setTimeout(() => {
+    if (!campaignOverride() && (localStorage.getItem('theme_mode') || 'auto') === 'auto') {
+      applyAutoTheme();
+    }
+    scheduleMidnightThemeCheck();
+  }, nextMidnight - now);
+})();
 
 // Make globally available
 window.applyTheme = applyTheme;
@@ -236,39 +256,61 @@ if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.is
 /*============================
    External Link Helper (Mobile Safe)
 ==============================*/
-window.openExternalLink = async (url) => {
-  console.log("Attempting to open link:", url);
+// The Capacitor bridge, or null on the plain website. iOS injects
+// window.Capacitor into the top frame only, so pages shown inside an <iframe>
+// (pdf-viewer.html inside song-detail.html) must look it up on the parent.
+function getNativeCapacitor() {
+  let cap = window.Capacitor;
   try {
-    const capacitor = window.Capacitor;
-    if (capacitor && capacitor.isNativePlatform()) {
-      const { Browser } = capacitor.Plugins;
-      if (Browser) {
-        // If it's a local PDF, Browser.open might not work (Safari can't see app files)
-        // So we only use Browser.open for http links.
-        if (url.startsWith('http')) {
-          await Browser.open({ url: url });
-          return;
-        }
-      }
-    }
-    // Fallback: Use anchor tag click so Capacitor/WKWebView can intercept it properly
-    // window.open(url, '_blank') replaces the view in iOS, causing a trap.
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  } catch (err) {
-    console.error("Link opening failed:", err);
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    if (!cap && window.top !== window.self) cap = window.top.Capacitor;
+  } catch (_) { /* cross-origin parent */ }
+  return cap && cap.isNativePlatform && cap.isNativePlatform() ? cap : null;
+}
+window.getNativeCapacitor = getNativeCapacitor;
+
+function openInNewTab(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.dataset.nativeHandled = '1'; // don't let the global click handler re-intercept
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+window.openExternalLink = async (url) => {
+  const abs = new URL(url, window.location.href).href;
+  const cap = getNativeCapacitor();
+  if (!cap) { openInNewTab(abs); return; } // website: a normal new tab
+
+  // Native app: WKWebView has no tabs, so target=_blank / window.open fail or
+  // trap the user. Open http(s) links in the in-app Safari view instead.
+  const Browser = cap.Plugins && cap.Plugins.Browser;
+  if (Browser && /^https?:/i.test(abs)) {
+    try { await Browser.open({ url: abs }); return; }
+    catch (err) { console.error('Browser.open failed:', err); }
   }
+  alert('Không thể mở liên kết này trên thiết bị.');
 };
+
+// In the native app, route every link that would leave the app — target=_blank,
+// or http(s) to another site — through openExternalLink. Covers links built at
+// runtime and links typed into CMS content. Does nothing on the website.
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0) return;
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || a.dataset.nativeHandled) return;
+  if (!getNativeCapacitor()) return;
+  const href = a.getAttribute('href');
+  if (!href || href.startsWith('#') || /^(mailto|tel|sms):/i.test(href)) return;
+  const url = new URL(href, window.location.href);
+  const external = /^https?:$/.test(url.protocol) && url.origin !== window.location.origin;
+  if (a.target === '_blank' || external) {
+    e.preventDefault();
+    window.openExternalLink(url.href);
+  }
+}, true);
 
 /*============================
    Service Worker Registration
@@ -278,7 +320,49 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/service-worker.js')
       .then(reg => console.log('Service Worker registered with scope:', reg.scope))
       .catch(err => console.error('Service Worker registration failed:', err));
+
+    // Offline pack: whenever we're online, ask the worker to download any PDFs,
+    // images and recent audio it doesn't have yet (cheap when nothing is new).
+    navigator.serviceWorker.ready.then(reg => {
+      if (!reg.active) return;
+      if (navigator.onLine) reg.active.postMessage({ type: 'sync-offline-pack' });
+      if (document.getElementById('offline-status')) {
+        reg.active.postMessage({ type: 'get-offline-status' });
+      }
+    });
+
+    // Ask the browser not to evict our saved files when storage gets low.
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
   });
+
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'offline-status') renderOfflineStatus(event.data.status);
+  });
+}
+
+// Settings page: "Dùng Offline" status line.
+function renderOfflineStatus(s) {
+  const el = document.getElementById('offline-status');
+  if (!el || !s) return;
+  const when = s.lastSync
+    ? new Date(s.lastSync).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+    : '';
+  let text;
+  if (s.state === 'downloading') {
+    const pct = s.total ? Math.floor((s.done / s.total) * 100) : 0;
+    text = `⏳ Đang tải để dùng offline… ${s.done}/${s.total} (${pct}%). Xin giữ ứng dụng mở và có mạng.`;
+  } else if (s.state === 'ready') {
+    text = `✅ Sẵn sàng dùng offline${when ? ` (cập nhật ${when})` : ''}.`;
+  } else if (s.state === 'partial') {
+    text = `⚠️ Đã tải ${s.done}/${s.total} tệp; ${s.failed} tệp chưa tải được. Mở lại ứng dụng khi có mạng để tải tiếp.`;
+  } else {
+    text = navigator.onLine
+      ? '⏳ Đang chuẩn bị tải để dùng offline…'
+      : '📶 Cần kết nối mạng một lần để tải bài hát, PDF và hình ảnh.';
+  }
+  el.textContent = text;
 }
 
 /*============================

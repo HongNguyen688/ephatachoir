@@ -194,17 +194,25 @@
 
   <script>
     function goBack() {
-      if (window.history.length > 1) {
-        window.history.back();
+      // When embedded in song-detail.html, act on the whole page — otherwise
+      // the fallback would load song-detail.html *inside* the iframe.
+      let win = window;
+      try { if (window.top !== window.self && window.top.location.origin === location.origin) win = window.top; } catch (_) {}
+      if (win.history.length > 1) {
+        win.history.back();
       } else {
-        window.location.href = './song-detail.html';
+        win.location.href = win === window ? './song-detail.html' : './weeklysongs.html';
       }
     }
 
     /* ---------------- Zoom state ---------------- */
     const MIN_ZOOM = 0.5;
     const MAX_ZOOM = 4;
-    const MAX_CANVAS_PIXELS = 8 * 1024 * 1024; // keep iOS canvas memory in check
+    // iOS WebKit caps total canvas memory for the whole page; past it, pages
+    // render blank. Keep each page smaller there (4 bytes/px × pages).
+    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const MAX_CANVAS_PIXELS = (IS_IOS ? 4 : 8) * 1024 * 1024;
     let zoom = 1;          // 1 = fit to screen width (capped, see fitWidth)
     const pages = [];      // { page, wrap, canvas, baseW, baseH, task }
     let rerenderTimer = null;
@@ -248,8 +256,12 @@
         p.task = null;
         fresh.style.width = p.canvas.style.width;
         fresh.style.height = p.canvas.style.height;
-        p.wrap.replaceChild(fresh, p.canvas);
+        const old = p.canvas;
+        p.wrap.replaceChild(fresh, old);
         p.canvas = fresh;
+        // Safari frees a canvas's backing store only when it's resized to 0.
+        old.width = 0;
+        old.height = 0;
       }).catch(() => { /* cancelled by a newer zoom */ });
     }
 
@@ -312,6 +324,9 @@
       container.addEventListener('gesturestart', (e) => { e.preventDefault(); gestureStartZoom = zoom; });
       container.addEventListener('gesturechange', (e) => {
         e.preventDefault();
+        // iOS fires gesture* AND touch* events for the same pinch; the touch
+        // handler below already zooms, so only use gestures for trackpads.
+        if (pinch) return;
         const r = container.getBoundingClientRect();
         setZoom(gestureStartZoom * e.scale, e.clientX - r.left, e.clientY - r.top);
       });
@@ -371,7 +386,26 @@
         file = './' + file;
       }
 
-      document.getElementById('open-link').href = file;
+      // "Mở ↗": on the website, a normal new tab with the raw PDF.
+      // In the native app it must NOT hand the URL to Safari: iOS converts
+      // the URL to precomposed Unicode (NFC) when an app opens a link in
+      // Safari, but CMS uploads from macOS are stored decomposed (NFD), so
+      // Netlify answers 404. Instead, open this viewer full-screen inside the
+      // app (PDF.js fetches the exact URL; "Trở Lại" returns to the song).
+      const openLink = document.getElementById('open-link');
+      openLink.href = new URL(file, window.location.href).href;
+      const nativeCap = window.getNativeCapacitor && window.getNativeCapacitor();
+      if (nativeCap) {
+        openLink.dataset.nativeHandled = '1'; // skip index.js's external-link handler
+        if (window.top === window.self) {
+          openLink.style.display = 'none'; // already full-screen
+        } else {
+          openLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.top.location.href = './pdf-viewer.html?file=' + encodeURIComponent(file);
+          });
+        }
+      }
 
       const container = document.getElementById('pdf-container');
       const loading = document.getElementById('loading');
@@ -387,7 +421,9 @@
           const blob = new Blob([workerText], { type: 'text/javascript' });
           pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
 
-          return pdfjsLib.getDocument(file).promise;
+          // Download the whole file in one request (no byte ranges), so the
+          // service worker can save it and the PDF opens offline later.
+          return pdfjsLib.getDocument({ url: file, disableRange: true, disableStream: true }).promise;
         })
         .then(async pdf => {
           loading.style.display = 'none';

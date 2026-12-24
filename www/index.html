@@ -504,19 +504,21 @@
           order: 1;
         }
 
+        /* The frame takes the picture's own shape (wide, square or tall), so
+           no picture is shrunk inside a fixed 16:10 box with empty space
+           around it. Tall/square pictures are capped in height and centred. */
         .timeline-image {
-          width: 100%;
-          aspect-ratio: 16 / 10;
-          max-height: 600px;
+          width: fit-content;
+          max-width: 100%;
+          align-self: center;
           order: 2;
         }
 
-        .timeline-image img.img-group {
-          object-position: top center;
-        }
-
-        .timeline-image img.img-banner {
-          object-position: left center;
+        .timeline-image img {
+          width: auto;
+          max-width: 100%;
+          height: auto;
+          max-height: 520px;
         }
 
         .timeline-item:nth-child(odd) .timeline-content::after,
@@ -657,7 +659,7 @@
         <!-- Hero Banner -->
         <div class="history-hero">
           <img
-            src="./statics/images/history_roots.png"
+            src="./statics/images/history_roots.jpg"
             alt="Ca Đoàn Ephata – Thành Lập 2006"
           />
           <div class="history-hero-overlay">
@@ -690,7 +692,7 @@
             </div>
             <div class="timeline-image">
               <img
-                src="./statics/images/ChristTheKingChurch.png"
+                src="./statics/images/ChristTheKingChurch.jpg"
                 alt="Nhà Thờ Christ The King"
               />
             </div>
@@ -744,7 +746,7 @@
             </div>
             <div class="timeline-image">
               <img
-                src="./statics/images/snducme.jpg"
+                src="./statics/images/snducme1.jpg"
                 alt="Sinh Nhật Đức Mẹ – Bổn Mạng Ca Đoàn"
                 class="img-banner"
               />

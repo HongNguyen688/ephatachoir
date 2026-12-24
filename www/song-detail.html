@@ -141,7 +141,8 @@
                 } else {
                   audioHTML = `
                     <audio controls playsinline preload="metadata" class="audio-player">
-                      <source src="${song.audio}" type="audio/mp4" />
+                      <source src="${song.audio}" type="audio/mp4"
+                        onerror="if (!navigator.onLine &amp;&amp; !this.parentElement.nextElementSibling?.classList.contains('audio-offline')) this.parentElement.insertAdjacentHTML('afterend', '<p class=&quot;audio-offline&quot; style=&quot;margin-top:6px; font-size:0.9rem; opacity:0.8;&quot;>📶 Bài này chưa được lưu offline — cần mạng để nghe.</p>')" />
                       Trình duyệt của bạn không hỗ trợ phát âm thanh.
                     </audio>`;
                 }

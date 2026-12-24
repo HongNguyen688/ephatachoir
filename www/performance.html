@@ -84,7 +84,10 @@
         // Use the key 'performances' as defined in config.yml
         const items = data.performances || [];
 
-        if (items.length > 0) {
+        if (!navigator.onLine) {
+          grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">📶 Lời Ca Tiếng Hát là video YouTube, cần kết nối mạng để xem. Các trang khác vẫn dùng được khi không có mạng.</p>';
+          document.getElementById('pagination').innerHTML = '';
+        } else if (items.length > 0) {
           window.setupPagination(items, grid, document.getElementById('pagination'), 12, (item) => `
               <div class="yt-item">
                 <div class="yt-thumbnail">

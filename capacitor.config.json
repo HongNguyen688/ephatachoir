@@ -5,5 +5,8 @@
   "server": {
     "url": "https://ephatachoir.org",
     "cleartext": false
+  },
+  "ios": {
+    "limitsNavigationsToAppBoundDomains": true
   }
 }

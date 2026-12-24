@@ -20,7 +20,7 @@ python3 -m http.server 8080 --directory www
 
 Open http://localhost:8080. No build step required.
 
-There is no test suite, linter, or CI. (The README links a `.gemini/...test_cases.md` doc that does not exist in the repo.) Verification is manual in the browser and the native apps. There is also no `.gitignore` — `node_modules/` and `.DS_Store` files are committed. Don't include `.DS_Store` changes in commits unless asked.
+There is no test suite, linter, or CI. (The README links a `.gemini/...test_cases.md` doc that does not exist in the repo.) Verification is manual in the browser and the native apps. There is no root `.gitignore` (only the ones Capacitor generated inside `ios/` and `android/`), so `node_modules/` and `.DS_Store` files are committed. Don't include `.DS_Store` changes in commits unless asked.
 
 The repo directory name has a **trailing space** (`ephatachoir /`) — always quote absolute paths in shell commands.
 
@@ -44,7 +44,7 @@ npx cap sync android    # copies www/ → android/app/src/main/assets/public/
 
 Then rebuild in Xcode (`Cmd+R`) or Android Studio.
 
-`capacitor.config.json` `server.url` is set to `https://ephatachoir.org` — the native shell loads the live site, so web-content changes reach app users through the Netlify deploy, not through the native rebuild. Syncing and rebuilding matter mainly for native config, plugin, or icon/splash changes, and for keeping the bundled fallback copy current.
+The root `capacitor.config.json` sets `server.url` to `https://ephatachoir.org`, so a correctly synced app loads the live site and web changes reach it through the Netlify deploy. **But the native projects only see that setting after a sync:** `cap sync` generates `ios/App/App/capacitor.config.json` and `android/app/src/main/assets/capacitor.config.json`, and both are git-ignored. If the generated iOS/Android config lacks `server.url`, the app silently runs the stale copy bundled in `public/` (this happened on iOS in Nov 2026: the app showed May 2026 data and the wrong theme). After changing the root config, run `npx cap sync`, then rebuild and ship a new native build — installed apps keep their old config until updated.
 
 ---
 
@@ -63,7 +63,7 @@ CSS is split by page. `style.css` + `responsive.css` are loaded everywhere. Each
 
 ### Shared JS Utilities
 
-`www/statics/js/pagination.js` exposes `window.setupPagination(items, container, paginationEl, itemsPerPage, renderItem)`. Loaded by pages that need it (performance, life). Renders page controls only when item count exceeds `itemsPerPage` (default 12).
+`www/statics/js/pagination.js` exposes `window.setupPagination(items, container, paginationEl, itemsPerPage, renderItem)`. Used by the four list pages: `weeklysongs`, `thongbao`, `performance`, `life`. Renders page controls only when item count exceeds `itemsPerPage` (default 12).
 
 `www/statics/js/pdf.min.js` + `pdf.worker.min.js` are a bundled copy of PDF.js, used by `pdf-viewer.html` for desktop/Android rendering.
 
@@ -119,16 +119,16 @@ Applied by setting `data-theme="X"` on `<html>` (`documentElement`).
 | Mùa Thường Niên I / II | `green` |
 | Các Ngày Lễ Khác | *(no colour of its own — inherits the season it falls in)* |
 
-`bonmang` (royal blue & gold) is not season-mapped — it is driven only by the campaign override below.
+`bonmang` (royal blue & gold) is not season-mapped — the campaign override below forces it, and members can also pick it by hand. Settings (`settings.html`) offers these manual themes: `bonmang`, `navy`, `purple`, `gold_white`, `green`, `red`, `christmas_green`, `white`.
 
-Auto-theme logic: `www/statics/js/index.js` → `applyAutoTheme()` — fetches `weeks.json`, finds the most recent week dated on or before today (compared as local `YYYY-MM-DD` strings, not `new Date()`, which parses as UTC), **skipping `Các Ngày Lễ Khác` entries**, and maps its `season` to a theme. `red` is still selectable manually in Settings.
+Auto-theme logic: `www/statics/js/index.js` → `applyAutoTheme()` — fetches `weeks.json`, finds the most recent week dated on or before today (compared as local `YYYY-MM-DD` strings, not `new Date()`, which parses as UTC), **skipping `Các Ngày Lễ Khác` entries**, and maps its `season` to a theme. **Christmas Eve rule:** if that week is `Mùa Vọng` and today is on or after Dec 24 of that week's year, it is treated as `Mùa Giáng Sinh`. So Christmas colours start at 00:00 local time on Dec 24 every year, even when the CMS has no Christmas entry yet. A timer re-runs `applyAutoTheme()` at each local midnight, so an app left open overnight switches without a reload.
 Manual override stored in localStorage keys: `ephata_theme`, `theme_mode`
 
-Global functions exposed on `window`: `applyTheme(name, save)`, `applyAutoTheme()`, `setThemeMode(mode)`, `updateSettingsUI()`, `openExternalLink(url)`
+Global functions exposed on `window`: `applyTheme(name, save)`, `applyAutoTheme()`, `setThemeMode(mode)`, `updateSettingsUI()`, `openExternalLink(url)`, `getNativeCapacitor()`
 
 ### Seasonal Campaign Override (`bonmang.js`)
 
-`www/statics/js/bonmang.js` is a date-windowed override that outranks both the auto-theme and each member's saved theme. It is loaded **in `<head>` without `defer`** on all 8 main pages so it stamps `<html>` before first paint — that ordering is load-bearing; deferring it reintroduces a flash of the normal design.
+`www/statics/js/bonmang.js` is a date-windowed override that outranks both the auto-theme and each member's saved theme. It is loaded **in `<head>` without `defer`** on all 9 top-level pages (including `pdf-viewer.html`) so it stamps `<html>` before first paint — that ordering is load-bearing; deferring it reintroduces a flash of the normal design.
 
 Edit the single `CAMPAIGN` object at the top of the file to retarget or retire it:
 
@@ -146,17 +146,32 @@ All campaign hero rules are scoped to `.hero-home` (the homepage hero only) so o
 
 ---
 
-## Service Worker Cache
+## Service Worker & Offline Mode
 
-File: `www/service-worker.js`
-Cache name: `ephata-cache-${CACHE_VERSION}` — **bump the `CACHE_VERSION` constant** (top of the file; read the current value, don't trust a number written here) whenever cached assets change, to force clients to pick up new files.
+File: `www/service-worker.js`. Goal: a member opens the app online once, then everything except "Lời Ca Tiếng Hát" (YouTube) works offline.
+
+Two caches:
+- `ephata-cache-${CACHE_VERSION}`: pages, CSS, JS, JSON data, Google Fonts. Ordinary edits **don't** need a `CACHE_VERSION` bump: these files are network-first and re-synced, so changes reach phones without one. Bump it only to wipe the shell cache (e.g. after changing the cache layout).
+- `ephata-media-v1`: PDFs, images, audio. It is deliberately **not** versioned, so phones never re-download the whole pack. Files no longer referenced by the data are pruned on each sync.
 
 Strategy:
-- Network-first: HTML pages, JSON data files
-- Cache-first: audio (`.m4a`), PDFs, images
-- Stale-while-revalidate: CSS, JS, other assets
+- Network-first with a 5 s timeout (falls back to the cache on weak signal): HTML pages, JSON data, CSS, JS. A website change shows on the next online open. Cache keys drop the query string, so `song-detail.html?date=…` is served offline from one entry.
+- Cache-first: PDFs, images, audio. Range requests are answered from the cached full file with a 206 slice, because iOS `<audio>` won't play a plain 200 for a range request. A ranged network response (206) can't be cached, so the worker downloads the whole file in the background instead.
+- Stale-while-revalidate: Google Fonts only.
 
-When adding a new HTML page or static asset, also add it to the `STATIC_SHELL` array in `service-worker.js` so it pre-caches on install.
+**Offline sync** (`doSync`): `index.js` posts `sync-offline-pack` on every page load while online. After a completed sync, the worker skips new syncs for `RESYNC_AFTER_MS` (10 min). Each sync:
+1. Fetches the 4 JSON files. If that fails (offline), the sync stops and the cache is left untouched.
+2. `refreshShell()`: fetches every page again in full, so the offline copy of a page matches the website even if the member didn't open it. It also follows `.html` links found in the pages (two levels deep), so **a new page linked from the menu or another page is picked up automatically**. Pages not linked from anywhere must be added to `PAGES`. It also checks every CSS/JS file the pages reference with an ETag request (Netlify answers 304 when unchanged).
+3. Builds the media list: every `full_pdf`, every announcement/gallery image, every `statics/images/…` path found in the pages and `style.css` (comments too, so keep paths in comments real), and the audio of the newest `OFFLINE_AUDIO_WEEKS` (4) weeks. It downloads missing files 3 at a time and can resume (if iOS stops the worker, the next open continues).
+4. Once every 24 h, checks the saved media with ETags, so **a file replaced under the same name is updated too**.
+
+Status goes to `#offline-status` in `settings.html` through `offline-status` messages. `pdf-viewer.html` loads PDFs with `disableRange`/`disableStream` so the first view caches the whole file.
+
+Offline correctness relies on Netlify's `Cache-Control: public,max-age=0,must-revalidate`. With a server that omits it (e.g. `python3 -m http.server`), Chrome's HTTP cache can return stale files even in offline mode, which makes local offline testing misleading.
+
+**iOS requires app-bound domains for service workers in WKWebView:** `ios.limitsNavigationsToAppBoundDomains: true` in `capacitor.config.json`, plus `ephatachoir.org` in `WKAppBoundDomains` in `ios/App/App/Info.plist` (max 10 domains). Without both, the worker never registers in the iOS app and it shows nothing offline. Both are native settings, so they reach phones only through a new App Store build, not a Netlify deploy. App-bound mode also blocks navigation (including iframes) to domains not on the list. Today only YouTube is embedded, and other-origin links go through the Browser plugin, but a new embed from another domain must be added to `WKAppBoundDomains`.
+
+**Android:** Capacitor routes the worker's own requests through `WebViewLocalServer.handleProxyRequest`. It injects the native bridge (`window.Capacitor`) only into requests whose `Accept` header contains `text/html`, so the worker pre-caches pages with `Accept: text/html`. Offline, the proxy only logs the error and returns `null` (no error page is set), so the worker's cache fallback takes over.
 
 ---
 
@@ -199,12 +214,11 @@ Media upload paths:
 
 ## Platform Quirks
 
-**iOS Safari + PDF iframes**
-iOS WebKit cannot scroll inside a PDF `<iframe>` — only the first page renders.
-Fix: detect iOS via `navigator.userAgent`, then call `window.location.replace(file)` so Safari's native full-screen PDF viewer handles the file (all pages, scrollable). Applied in `song-detail.html` and `pdf-viewer.html`.
+**PDFs (`pdf-viewer.html`)**
+All platforms render PDFs with the bundled PDF.js into `<canvas>` elements (no native PDF `<iframe>`, no iOS user-agent redirect). `song-detail.html` embeds `pdf-viewer.html` in an `<iframe>`. The viewer has its own zoom (buttons, pinch, ctrl+wheel, keys) and re-renders pages for sharpness; on iOS each page canvas is capped at 4 MP and old canvases are zeroed, because WebKit renders pages blank once the page's total canvas memory exceeds its limit. iOS fires both `gesture*` and `touch*` events for one pinch, so only one of them may drive the zoom.
 
 **External links on Capacitor**
-`window.open(url, '_blank')` replaces the WKWebView on iOS, trapping the user. Use `window.openExternalLink(url)` (defined in `index.js`) instead — it calls `Capacitor.Plugins.Browser.open` for http URLs and falls back to a programmatic anchor click.
+WKWebView has no tabs: `target="_blank"` and `window.open` error or trap the user. `index.js` installs a capture-phase click handler that, **only in the native app**, sends every `target="_blank"` link and every http(s) link to another origin through `window.openExternalLink(url)` → `Capacitor.Plugins.Browser.open` (in-app Safari view). So plain `<a target="_blank">` markup is fine. That includes links built at runtime and links in CMS content. On the website the handler does nothing. iOS injects `window.Capacitor` into the **top frame only**, so code that may run inside an iframe must use `getNativeCapacitor()` (it checks `window.top`), not `window.Capacitor`.
 
 **Audio format**
 All audio files are `.m4a` (AAC). The `<source>` tag must use `type="audio/mp4"`.
