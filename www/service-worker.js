@@ -255,9 +255,14 @@ self.addEventListener('fetch', (event) => {
   const key = cleanKey(req.url);
 
   // 1. Pages: network-first; offline, serve the saved page (query ignored).
+  // Netlify's "Pretty URLs" rewrites links in the served HTML from
+  // ./thongbao.html to /thongbao, so an extensionless path must map to the
+  // saved /thongbao.html — otherwise offline it falls back to the homepage.
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
-    const pageKey = url.pathname === '/' ? cleanKey('/index.html') : key;
-    event.respondWith(networkFirst(event, pageKey, '/index.html'));
+    let path = url.pathname;
+    if (path === '/') path = '/index.html';
+    else if (!/\.[a-z0-9]+$/i.test(path)) path = path.replace(/\/+$/, '') + '.html';
+    event.respondWith(networkFirst(event, cleanKey(path), '/index.html'));
     return;
   }
 
@@ -333,7 +338,8 @@ async function refreshPage(key) {
   return text;
 }
 
-const PAGE_LINK_RE = /(?:href|src)\s*=\s*["'`](?:\.?\/)?([\w\-]+\.html)(?:[?#][^"'`]*)?["'`]/gi;
+// Matches ./page.html and, as served by Netlify's Pretty URLs, href='/page'.
+const PAGE_LINK_RE = /(?:href|src)\s*=\s*["'`](?:(?:\.?\/)?([\w\-]+)\.html|\/([\w\-]+))(?:[?#][^"'`]*)?["'`]/gi;
 const ASSET_LINK_RE = /(?:href|src)\s*=\s*["'](?:\.?\/)?(statics\/(?:css|js)\/[^"'?#\s]+\.(?:css|js))/gi;
 
 // Keep every page, stylesheet and script fresh in the cache, so an edit on
@@ -345,7 +351,10 @@ async function refreshShell() {
   const texts = new Map();
 
   const scan = (text) => {
-    for (const m of text.matchAll(PAGE_LINK_RE)) pages.add(cleanKey('/' + m[1]));
+    for (const m of text.matchAll(PAGE_LINK_RE)) {
+      const name = m[1] || m[2];
+      if (name !== 'admin') pages.add(cleanKey('/' + name + '.html'));
+    }
     for (const m of text.matchAll(ASSET_LINK_RE)) assets.add(cleanKey('/' + m[1]));
   };
   // Two passes: known pages first, then any new pages they link to.
