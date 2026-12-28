@@ -2,6 +2,46 @@
   "weeks": [
     {
       "liturgical_year": "B",
+      "title": "Chúa Nhật Lễ Hiển Linh",
+      "date": "2027-01-03",
+      "theme": "Chúng tôi từ phương Đông đến thờ lạy Đức Vua.",
+      "full_pdf": "/statics/pdf/bai-hat-le-hien-linh-1-3-2027.pdf",
+      "season": "Mùa Giáng Sinh",
+      "songs": [
+        {
+          "part": "Nhập Lễ",
+          "song_title": "Ba Vua Hành Khúc ",
+          "author": "Cổ Ca Pháp",
+          "audio": "/statics/mp4/ba-vua-hành-khúc-–-trình-bày-ca-sĩ-như-ý.m4a"
+        },
+        {
+          "part": "Đáp Ca",
+          "song_title": "TV 71",
+          "author": "Thái Nguyên",
+          "audio": "/statics/mp4/🌾✝03-01-21-tv-71-mọi-dân-nước-thờ-lạy-chúa-–-tường-ân✝🌾.m4a"
+        },
+        {
+          "part": "Dâng Lễ",
+          "song_title": "Lễ Vật Dâng Chúa",
+          "audio": "/statics/mp4/lễ-vật-dâng-chúa-st-phạm-đức-huyến-vũ-đình-ẩn-ca-đoàn-hương-kinh-mùa-giáng-sinh..m4a",
+          "author": "Phạm Đức Huyến"
+        },
+        {
+          "part": "Hiệp Lễ",
+          "song_title": "Lễ Hiển Linh",
+          "author": "Phanxico",
+          "audio": "/statics/mp4/lễ-hiển-linh-phanxicô-.m4a"
+        },
+        {
+          "part": "Kết Lễ",
+          "audio": "/statics/mp4/gloria-3-ca-đoàn-việt-linh-gx-st.-columban-hội-nhạc-thiên-quốc.m4a",
+          "song_title": "Hội Nhạc Thiên Quốc",
+          "author": "Thánh An Phong - Hoàng Diệp"
+        }
+      ]
+    },
+    {
+      "liturgical_year": "B",
       "title": "Chúa Nhật Lễ Thánh Gia Thất",
       "date": "2026-12-27",
       "season": "Mùa Giáng Sinh",
