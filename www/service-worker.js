@@ -398,10 +398,13 @@ async function buildPackList(json, pages) {
   for (const w of weeks) {
     add(w.full_pdf);
     for (const s of w.songs || []) {
-      const k = localKey(s.audio);
-      if (!k || !AUDIO_RE.test(k)) continue;
-      keepAudio.add(k);
-      if (recent.has(w)) wanted.add(k);
+      // The main file plus every voice part (Soprano/Alto/Tenor/Bass…).
+      for (const url of [s.audio, ...(s.voices || []).map((v) => v && v.audio)]) {
+        const k = localKey(url);
+        if (!k || !AUDIO_RE.test(k)) continue;
+        keepAudio.add(k);
+        if (recent.has(w)) wanted.add(k);
+      }
     }
   }
   for (const a of json['/data/announcements.json'].announcements || []) add(a.image);

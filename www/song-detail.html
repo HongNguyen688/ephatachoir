@@ -113,39 +113,63 @@
             );
           });
 
-          const songsHTML = songs
-            .map((song) => {
-              let audioHTML = "";
-              if (song.audio) {
-                if (
-                  song.audio.includes("youtube") ||
-                  song.audio.includes("youtu.be")
-                ) {
-                  let videoId = "";
-                  try {
-                    if (song.audio.includes("watch?v=")) {
-                      videoId = new URL(song.audio).searchParams.get("v");
-                    } else if (song.audio.includes("youtu.be/")) {
-                      videoId = song.audio.split("youtu.be/")[1].split("?")[0];
-                    }
-                  } catch (e) {}
-
-                  if (videoId) {
-                    audioHTML = `
-                      <div style="position: relative; width: 100%; max-width: 500px; aspect-ratio: 16/9; margin-top: 15px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-                        <iframe style="position: absolute; top:0; left:0; width:100%; height:100%;" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                      </div>`;
-                  } else {
-                    audioHTML = `<a href="${song.audio}" target="_blank" style="display:inline-block; margin-top:10px; color: #1565C0;">▶️ Xem trên YouTube</a>`;
-                  }
-                } else {
-                  audioHTML = `
-                    <audio controls playsinline preload="metadata" class="audio-player">
-                      <source src="${song.audio}" type="audio/mp4"
-                        onerror="if (!navigator.onLine &amp;&amp; !this.parentElement.nextElementSibling?.classList.contains('audio-offline')) this.parentElement.insertAdjacentHTML('afterend', '<p class=&quot;audio-offline&quot; style=&quot;margin-top:6px; font-size:0.9rem; opacity:0.8;&quot;>📶 Bài này chưa được lưu offline — cần mạng để nghe.</p>')" />
-                      Trình duyệt của bạn không hỗ trợ phát âm thanh.
-                    </audio>`;
+          // One player (audio or YouTube) for a URL.
+          const renderPlayer = (url) => {
+            if (!url) return "";
+            if (url.includes("youtube") || url.includes("youtu.be")) {
+              let videoId = "";
+              try {
+                if (url.includes("watch?v=")) {
+                  videoId = new URL(url).searchParams.get("v");
+                } else if (url.includes("youtu.be/")) {
+                  videoId = url.split("youtu.be/")[1].split("?")[0];
+                } else if (url.includes("/shorts/")) {
+                  videoId = url.split("/shorts/")[1].split("?")[0];
                 }
+              } catch (e) {}
+
+              if (videoId) {
+                return `
+                  <div style="position: relative; width: 100%; max-width: 500px; aspect-ratio: 16/9; margin-top: 15px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                    <iframe style="position: absolute; top:0; left:0; width:100%; height:100%;" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                  </div>`;
+              }
+              return `<a href="${url}" target="_blank" style="display:inline-block; margin-top:10px; color: #1565C0;">▶️ Xem trên YouTube</a>`;
+            }
+            return `
+              <audio controls playsinline preload="metadata" class="audio-player">
+                <source src="${url}" type="audio/mp4"
+                  onerror="if (!navigator.onLine &amp;&amp; !this.parentElement.nextElementSibling?.classList.contains('audio-offline')) this.parentElement.insertAdjacentHTML('afterend', '<p class=&quot;audio-offline&quot; style=&quot;margin-top:6px; font-size:0.9rem; opacity:0.8;&quot;>📶 Bài này chưa được lưu offline — cần mạng để nghe.</p>')" />
+                Trình duyệt của bạn không hỗ trợ phát âm thanh.
+              </audio>`;
+          };
+
+          // Tracks of a song: the main file (if any) plus each voice part.
+          const songTracks = (song) => {
+            const tracks = [];
+            if (song.audio) tracks.push({ name: "Tổng hợp", audio: song.audio });
+            for (const v of song.voices || []) {
+              if (v && v.audio) tracks.push({ name: v.name || `Bè ${tracks.length + 1}`, audio: v.audio });
+            }
+            return tracks;
+          };
+
+          const songsHTML = songs
+            .map((song, i) => {
+              const tracks = songTracks(song);
+              let audioHTML = "";
+              if (tracks.length === 1) {
+                audioHTML = renderPlayer(tracks[0].audio);
+              } else if (tracks.length > 1) {
+                const buttons = tracks
+                  .map(
+                    (t, j) =>
+                      `<button type="button" class="voice-btn${j === 0 ? " active" : ""}" data-song="${i}" data-track="${j}">${t.name}</button>`
+                  )
+                  .join("");
+                audioHTML = `
+                  <div class="voice-tabs" role="group" aria-label="Chọn bè">${buttons}</div>
+                  <div class="voice-player">${renderPlayer(tracks[0].audio)}</div>`;
               }
 
               return `
@@ -157,6 +181,18 @@
               `;
             })
             .join("");
+
+          // Switch voice part: swap the player in place (only one loaded at a time).
+          container.addEventListener("click", (e) => {
+            const btn = e.target.closest(".voice-btn");
+            if (!btn || btn.classList.contains("active")) return;
+            const track = songTracks(songs[btn.dataset.song])[btn.dataset.track];
+            if (!track) return;
+            const item = btn.closest(".song-item");
+            item.querySelectorAll(".voice-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            item.querySelector(".audio-offline")?.remove();
+            item.querySelector(".voice-player").innerHTML = renderPlayer(track.audio);
+          });
 
           // Build PDF section — button + inline viewer
           let pdfHTML = "";

@@ -64,6 +64,34 @@
   margin: 0.2rem 0;
 }
 
+/* Voice-part switcher (Tổng hợp / Soprano / Alto / Tenor / Bass) */
+.voice-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0.3rem;
+}
+.voice-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.voice-btn:hover {
+  background: var(--primary-hover);
+  color: #fff;
+}
+.voice-btn.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
 /* ======================= 
   Practice Layout (Split View)
 ======================== */

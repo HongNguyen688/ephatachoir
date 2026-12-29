@@ -96,11 +96,17 @@ All data lives in `www/data/` as JSON files. No backend.
       "part": "Nhập Lễ | Đáp Ca | Phần Khác | Dâng Lễ | Hiệp Lễ | Kết Lễ",
       "song_title": "string",
       "author": "optional string",
-      "audio": "/statics/mp4/filename.m4a"
+      "audio": "optional: /statics/mp4/filename.m4a or a YouTube URL",
+      "voices": [{
+        "name": "Soprano | Alto | Tenor | Bass | Nữ Cao | … | Bè 1–4",
+        "audio": "/statics/mp4/filename.m4a or a YouTube URL"
+      }]
     }]
   }]
 }
 ```
+
+`voices` is optional (per-part practice tracks). `song-detail.html` shows a button row when a song has more than one track (`audio` first, labelled "Tổng hợp", then each voice) and swaps a single player in place on click; a song with one track renders exactly as before. The service worker caches voice audio for offline alongside `audio`.
 
 ---
 

@@ -118,11 +118,41 @@ collections:
                     }
                   - { name: author, label: Tác giả / Ca sĩ, widget: string }
                   - name: audio
-                    label: File âm thanh (.m4a)
+                    label: File âm thanh tổng hợp (.m4a hoặc link YouTube)
                     widget: file
-                    required: true
+                    required: false
                     media_folder: /www/statics/mp4
                     public_folder: /statics/mp4
+                  - name: voices
+                    label: Các bè (không bắt buộc)
+                    label_singular: bè
+                    widget: list
+                    required: false
+                    summary: "{{fields.name}}"
+                    fields:
+                      - name: name
+                        label: Tên bè
+                        widget: select
+                        options:
+                          - Soprano
+                          - Alto
+                          - Tenor
+                          - Bass
+                          - Nữ Cao
+                          - Nữ Trầm
+                          - Nam Cao
+                          - Nam Trầm
+                          - Bè 1
+                          - Bè 2
+                          - Bè 3
+                          - Bè 4
+                        required: true
+                      - name: audio
+                        label: File âm thanh (.m4a hoặc link YouTube)
+                        widget: file
+                        required: true
+                        media_folder: /www/statics/mp4
+                        public_folder: /statics/mp4
               - name: full_pdf
                 label: PDF toàn bộ tuần (tùy chọn)
                 widget: file
