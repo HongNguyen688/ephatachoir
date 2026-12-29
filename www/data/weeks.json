@@ -2,6 +2,55 @@
   "weeks": [
     {
       "liturgical_year": "B",
+      "songs": [
+        {
+          "part": "Nhập Lễ",
+          "song_title": "Kinh Hoà Bình ",
+          "author": "Kim Long",
+          "audio": "/statics/mp4/kinh-hòa-bình-lm-kim-long.m4a"
+        },
+        {
+          "part": "Đáp Ca",
+          "song_title": "Thánh Vịnh 66 ",
+          "author": "Tường Ân",
+          "audio": "/statics/mp4/thánh-vịnh-66-xin-thiên-chúa-xót-thương-tường-ân-đáp-ca-lễ-mẹ-thiên-chúa-.m4a"
+        },
+        {
+          "part": "Dâng Lễ",
+          "song_title": "Tâm Tình Hòa Bình 2 ",
+          "author": "Mi Trầm",
+          "voices": [
+            {
+              "name": "Bè 1",
+              "audio": "/statics/mp4/tâm-tình-hòa-bình-2-bè-1-lm.-mi-trầm-trình-bày-long-triều.m4a"
+            },
+            {
+              "name": "Bè 2",
+              "audio": "/statics/mp4/tâm-tình-hòa-bình-2-bè-2-lm.-mi-trầm-trình-bày-long-triều.m4a"
+            }
+          ]
+        },
+        {
+          "part": "Hiệp Lễ",
+          "song_title": "Lời Ru Thánh",
+          "author": "Trần Quang Phục",
+          "audio": "/statics/mp4/lời-ru-thánh-trần-quang-phục-ca-đoàn-mông-triệu-giáo-xứ-fatima-bình-triệu.m4a"
+        },
+        {
+          "part": "Kết Lễ",
+          "song_title": "Tấu Lạy Bà ",
+          "author": "Vinh Hạnh",
+          "audio": "/statics/mp4/tau-lay-ba.mp3"
+        }
+      ],
+      "title": "Lễ Mẹ Thiên Chúa",
+      "season": "Các Ngày Lễ Khác",
+      "date": "2027-01-01",
+      "theme": "Cùng Mẹ Thiên Chúa Xây Dựng Một Thế Giới Hoà Bình.",
+      "full_pdf": "/statics/pdf/bai-hat-le-me-thie-n-chúa-1-1-2027.pdf"
+    },
+    {
+      "liturgical_year": "B",
       "title": "Chúa Nhật Lễ Hiển Linh",
       "date": "2027-01-03",
       "theme": "Chúng tôi từ phương Đông đến thờ lạy Đức Vua.",
