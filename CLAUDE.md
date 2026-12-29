@@ -227,7 +227,7 @@ All platforms render PDFs with the bundled PDF.js into `<canvas>` elements (no n
 WKWebView has no tabs: `target="_blank"` and `window.open` error or trap the user. `index.js` installs a capture-phase click handler that, **only in the native app**, sends every `target="_blank"` link and every http(s) link to another origin through `window.openExternalLink(url)` → `Capacitor.Plugins.Browser.open` (in-app Safari view). So plain `<a target="_blank">` markup is fine. That includes links built at runtime and links in CMS content. On the website the handler does nothing. iOS injects `window.Capacitor` into the **top frame only**, so code that may run inside an iframe must use `getNativeCapacitor()` (it checks `window.top`), not `window.Capacitor`.
 
 **Audio format**
-All audio files are `.m4a` (AAC). The `<source>` tag must use `type="audio/mp4"`.
+Most audio files are `.m4a` (AAC), but the CMS also accepts `.mp3`. `song-detail.html` sets the `<source>` type from the extension: `audio/mpeg` for `.mp3`, `audio/mp4` otherwise. iOS Safari trusts that attribute and silently skips a source whose real format doesn't match it (desktop Chrome/Safari sniff and play anyway), so a mislabelled file only fails on iPhone.
 
 **Service worker registration path**
 Register as `/service-worker.js` (absolute path), not `./service-worker.js` — the relative path causes a crash in the Capacitor web context.

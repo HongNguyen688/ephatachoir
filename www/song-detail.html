@@ -136,9 +136,12 @@
               }
               return `<a href="${url}" target="_blank" style="display:inline-block; margin-top:10px; color: #1565C0;">▶️ Xem trên YouTube</a>`;
             }
+            // iOS Safari trusts the type attribute and skips a source whose
+            // real format doesn't match it, so label MP3 files correctly.
+            const audioType = /\.mp3(\?|#|$)/i.test(url) ? "audio/mpeg" : "audio/mp4";
             return `
               <audio controls playsinline preload="metadata" class="audio-player">
-                <source src="${url}" type="audio/mp4"
+                <source src="${url}" type="${audioType}"
                   onerror="if (!navigator.onLine &amp;&amp; !this.parentElement.nextElementSibling?.classList.contains('audio-offline')) this.parentElement.insertAdjacentHTML('afterend', '<p class=&quot;audio-offline&quot; style=&quot;margin-top:6px; font-size:0.9rem; opacity:0.8;&quot;>📶 Bài này chưa được lưu offline — cần mạng để nghe.</p>')" />
                 Trình duyệt của bạn không hỗ trợ phát âm thanh.
               </audio>`;
