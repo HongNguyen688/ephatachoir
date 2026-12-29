@@ -127,9 +127,14 @@
               const seasonId = `pagination-${year}-${seasonSlug}`;
               const seasonWeeks = yearWeeks.filter((w) => w.season === season);
 
-              // An empty season can never be the open one.
+              // An empty season can never be the open one. "Các Ngày Lễ Khác"
+              // (feasts, retreats) has no place in the season cycle, so it
+              // opens alongside the current season whenever it has entries.
               const openClass =
-                season === openSeason && seasonWeeks.length > 0 ? " active" : "";
+                seasonWeeks.length > 0 &&
+                (season === openSeason || season === "Các Ngày Lễ Khác")
+                  ? " active"
+                  : "";
 
               const bodyContent =
                 seasonWeeks.length === 0
