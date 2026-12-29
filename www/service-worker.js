@@ -250,7 +250,13 @@ self.addEventListener('fetch', (event) => {
 
   // Everything else cross-origin (YouTube, Netlify Identity…) goes straight
   // to the network: "Lời Ca Tiếng Hát" needs internet by design.
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/admin')) return;
+  // The CMS (/admin) and Netlify's own endpoints (/.netlify/git, /.netlify/identity)
+  // must never be touched: the CMS reads and saves files through
+  // /.netlify/git/github/contents/…/life.json or …/photo.jpg, and answering
+  // those from the offline cache breaks saving in the CMS.
+  if (url.origin !== self.location.origin ||
+      url.pathname.startsWith('/admin') ||
+      url.pathname.startsWith('/.netlify/')) return;
 
   const key = cleanKey(req.url);
 
