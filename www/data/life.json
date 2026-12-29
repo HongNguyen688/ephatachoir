@@ -1,6 +1,10 @@
 {
   "images": [
     {
+      "image": "/statics/images/memory/noel1.png",
+      "caption": "Giáng Sinh 2026"
+    },
+    {
       "image": "/statics/images/memory/noel2.png",
       "caption": "Giáng Sinh 2026"
     },
